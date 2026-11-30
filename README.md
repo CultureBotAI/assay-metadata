@@ -293,7 +293,12 @@ uv run pytest
 
 ## License
 
-This project is part of the KG-Microbe knowledge graph initiative.
+The data and code in this repository are licensed under the
+[Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/);
+see [LICENSE](LICENSE). This project is part of the KG-Microbe knowledge graph initiative.
+
+API, API 20A and other API test names are trademarks of bioMérieux; they are used here only
+to identify the tests.
 
 ## Contributing
 
