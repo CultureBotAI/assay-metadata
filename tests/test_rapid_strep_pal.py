@@ -7,7 +7,9 @@ from pathlib import Path
 import pytest
 
 from bacdive_assay_metadata.main import main
-from bacdive_assay_metadata.mappers import EnzymeMapper
+from bacdive_assay_metadata import validate_fast
+from bacdive_assay_metadata.mappers import KIT_WELL_DEFINITIONS, ChemicalMapper, EnzymeMapper
+from bacdive_assay_metadata.validate_mappings import MappingValidator
 
 
 KIT = "API rID32STR"
@@ -71,3 +73,37 @@ def test_delivered_files_agree_on_scope():
     assert set(pal) == other_kits | {KIT}
     assert pal[KIT]["ec_number"] == ["3.1.3.1"] and pal[KIT]["kegg_ko"] == []
     assert all(pal[name]["ec_number"] == ["4.3.1.24"] for name in other_kits)
+
+
+@pytest.mark.parametrize("ec_id", ["EC:3.1.3.1", "3.1.3.1"])
+def test_ec_index_supports_current_and_legacy_identifiers(tmp_path, ec_id):
+    (tmp_path / "ec_nodes.tsv").write_text(f"id\tname\n{ec_id}\talkaline phosphatase\n")
+    validator = MappingValidator(tmp_path)
+    assert validator.validate_ec("3.1.3.1")
+    assert validator.validate_ec("EC:3.1.3.1")
+    assert validator.validate_ec("3.1.3.-")
+    assert not validator.validate_ec("9.9.9.999")
+
+
+@pytest.mark.parametrize("offline", [True, False])
+def test_validators_report_kit_scoped_missing_ids(tmp_path, monkeypatch, offline):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(EnzymeMapper, "ENZYME_ANNOTATIONS", {})
+    monkeypatch.setattr(ChemicalMapper, "SUBSTRATE_MAPPINGS", {})
+    target = KIT_WELL_DEFINITIONS[KIT]["PAL"].model_copy(deep=True)
+    target.enzyme_ids.ec_number = "9.9.9.999"
+    target.enzyme_ids.go_terms = ["GO:9999999"]
+    monkeypatch.setitem(KIT_WELL_DEFINITIONS, KIT, {"PAL": target})
+    if offline:
+        with pytest.raises(SystemExit) as exit_result:
+            validate_fast.main(tmp_path)
+        assert exit_result.value.code == 1
+        errors = load(tmp_path / "validation_report.json")["errors"]
+    else:
+        validator = MappingValidator(tmp_path)
+        validator.validate_enzyme_mappings()
+        errors = validator.errors
+    assert errors == [
+        "API rID32STR / PAL: EC number not found: 9.9.9.999",
+        "API rID32STR / PAL: GO term not found: GO:9999999",
+    ]

@@ -3,14 +3,14 @@
 import sys
 from pathlib import Path
 
-from .validate_mappings import MappingValidator, track_ontology_files
-from .mappers import ChemicalMapper, EnzymeMapper
+from .validate_mappings import MappingValidator, enzyme_annotations_for_validation, track_ontology_files
+from .mappers import ChemicalMapper
 
 
-def main():
+def main(ontology_dir: Path | None = None):
     """Fast validation entry point."""
     # Path to KG-Microbe ontologies
-    ontology_dir = Path(
+    ontology_dir = ontology_dir or Path(
         "/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/kg-microbe/data/transformed/ontologies"
     )
 
@@ -38,17 +38,16 @@ def main():
 
     # Validate EC numbers and GO terms from enzymes
     print("Validating EC numbers and GO terms...")
-    mapper = EnzymeMapper()
-    for enzyme_name, annotation in mapper.ENZYME_ANNOTATIONS.items():
+    for source, annotation in enzyme_annotations_for_validation():
         validator.stats["enzymes_total"] += 1
 
         # Validate EC
         if annotation.get("ec_number"):
-            validator.validate_ec(annotation["ec_number"])
+            validator.validate_ec(annotation["ec_number"], source)
 
         # Validate GO terms
         for go_term in annotation.get("go_terms", []):
-            validator.validate_go(go_term)
+            validator.validate_go(go_term, source)
 
     # Print report
     success = validator.print_report()
