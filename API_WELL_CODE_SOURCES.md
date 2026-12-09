@@ -1,5 +1,11 @@
 # API Well Code Source Documentation
 
+## RAPID ID 32 STREP · PAL
+
+The PAL well in `API rID32STR` measures alkaline phosphatase activity (EC 3.1.3.1, GO:0004035). BioMérieux identifies this activity in the PAL row of both the English insert 07924J, page 4, and Japanese insert 07924-K, page 6. The inserts name different reagents. The well therefore has no assigned substrate or gene-family identifier. The archived KG-Microbe enzyme–chemical assertion is tracked separately. [English insert](https://labware.saccosystem.com/download-pdf/20123/l030397.pdf?typepdf=3&typeprod=sku#page=4) · [Japanese insert](https://www.biomerieux-jp.net/wp/wp-content/uploads/2024/07/32600_RAPID-ID-32-STREP.pdf#page=6) · [IUBMB](https://iubmb.qmul.ac.uk/enzyme/EC3/1/3/1.html) · [Gene Ontology](https://www.ebi.ac.uk/QuickGO/term/GO:0004035) · [EdgeMech #416](https://github.com/CultureBotAI/EdgeMech/issues/416)
+
+In consolidated metadata, resolve a well by its kit's `well_overrides` before consulting the common `wells` dictionary. A common definition's `used_in_kits` lists the kits for which it applies. The simplified and split-kit outputs resolve the well directly.
+
 **Purpose:** Document the source and verification of API assay well code mappings
 
 **Question:** How do we know that "GLU" means glucose and not glutamate?

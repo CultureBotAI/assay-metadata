@@ -13,7 +13,17 @@ from typing import Any, Optional
 import requests
 from tqdm import tqdm
 
-from .mappers import ChemicalMapper, EnzymeMapper
+from .mappers import KIT_WELL_DEFINITIONS, ChemicalMapper, EnzymeMapper
+
+
+def enzyme_annotations_for_validation():
+    """Include the activity IDs actually emitted by each kit-specific definition."""
+    for annotation in EnzymeMapper.ENZYME_ANNOTATIONS.values():
+        yield "", annotation
+    for kit_name, wells in KIT_WELL_DEFINITIONS.items():
+        for code, well in wells.items():
+            if well.enzyme_ids is not None:
+                yield f"{kit_name} / {code}: ", well.enzyme_ids.model_dump(exclude_none=True)
 
 
 class OntologyIndex:
@@ -120,7 +130,7 @@ class MappingValidator:
             self.errors.append(f"PubChem API error for {pubchem_cid}: {e}")
             return False
 
-    def validate_ec(self, ec_number: str) -> bool:
+    def validate_ec(self, ec_number: str, source: str = "") -> bool:
         """Validate EC number exists.
 
         Incomplete EC numbers (e.g., 3.4.22.-) are allowed and represent
@@ -134,36 +144,37 @@ class MappingValidator:
             self.stats["ec_valid"] += 1
             return True
 
-        term = self.ec_index.lookup(ec_number)
+        number = ec_number.removeprefix("EC:")
+        term = self.ec_index.lookup(f"EC:{number}") or self.ec_index.lookup(number)
         if not term:
-            self.errors.append(f"EC number not found: {ec_number}")
+            self.errors.append(f"{source}EC number not found: {ec_number}")
             return False
 
         if term.get("deprecated"):
-            self.warnings.append(f"EC number deprecated: {ec_number} ({term.get('name')})")
+            self.warnings.append(f"{source}EC number deprecated: {ec_number} ({term.get('name')})")
             return True
 
         self.stats["ec_valid"] += 1
         return True
 
-    def validate_go(self, go_id: str) -> bool:
+    def validate_go(self, go_id: str, source: str = "") -> bool:
         """Validate GO term exists and is not deprecated."""
         if not go_id:
             return False
 
         term = self.go_index.lookup(go_id)
         if not term:
-            self.errors.append(f"GO term not found: {go_id}")
+            self.errors.append(f"{source}GO term not found: {go_id}")
             return False
 
         if term.get("deprecated"):
-            self.warnings.append(f"GO term deprecated: {go_id} ({term.get('name')})")
+            self.warnings.append(f"{source}GO term deprecated: {go_id} ({term.get('name')})")
             return True
 
         self.stats["go_valid"] += 1
         return True
 
-    def validate_kegg_ko(self, kegg_ko: str) -> bool:
+    def validate_kegg_ko(self, kegg_ko: str, source: str = "") -> bool:
         """Validate KEGG KO via API."""
         if not kegg_ko:
             return False
@@ -176,11 +187,11 @@ class MappingValidator:
                 self.stats["kegg_valid"] += 1
                 return True
             else:
-                self.errors.append(f"KEGG KO not found: {kegg_ko} (HTTP {response.status_code})")
+                self.errors.append(f"{source}KEGG KO not found: {kegg_ko} (HTTP {response.status_code})")
                 return False
 
         except Exception as e:
-            self.errors.append(f"KEGG API error for {kegg_ko}: {e}")
+            self.errors.append(f"{source}KEGG API error for {kegg_ko}: {e}")
             return False
 
     def validate_substrate_mappings(self):
@@ -214,18 +225,15 @@ class MappingValidator:
         print("VALIDATING ENZYME MAPPINGS")
         print("=" * 70)
 
-        mapper = EnzymeMapper()
-        total = len(mapper.ENZYME_ANNOTATIONS)
-        print(f"Total enzyme annotations: {total}")
+        annotations = list(enzyme_annotations_for_validation())
+        print(f"Total enzyme annotations: {len(annotations)}")
 
-        for enzyme_name, annotation in tqdm(
-            mapper.ENZYME_ANNOTATIONS.items(), desc="Enzymes"
-        ):
+        for source, annotation in tqdm(annotations, desc="Enzymes"):
             self.stats["enzymes_total"] += 1
 
             # Validate EC number
             if annotation.get("ec_number"):
-                self.validate_ec(annotation["ec_number"])
+                self.validate_ec(annotation["ec_number"], source)
             else:
                 self.stats["enzymes_no_ec"] += 1
 
@@ -233,13 +241,13 @@ class MappingValidator:
             go_terms = annotation.get("go_terms", [])
             if go_terms:
                 for go_term in go_terms:
-                    self.validate_go(go_term)
+                    self.validate_go(go_term, source)
             else:
                 self.stats["enzymes_no_go"] += 1
 
             # Validate KEGG KO (with rate limiting)
             if annotation.get("kegg_ko"):
-                self.validate_kegg_ko(annotation["kegg_ko"])
+                self.validate_kegg_ko(annotation["kegg_ko"], source)
                 time.sleep(0.2)  # Rate limit
             else:
                 self.stats["enzymes_no_kegg"] += 1

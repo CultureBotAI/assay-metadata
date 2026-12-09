@@ -8,6 +8,29 @@ from typing import Optional
 import requests
 from bioregistry import normalize_curie
 
+from .models import EnzymeIdentifiers, WellMetadata
+
+
+# bioMérieux RAPID ID 32 STREP inserts 07924J p. 4 and 07924-K p. 6.
+# Both identify the reaction; see API_WELL_CODE_SOURCES.md for the reagent discrepancy.
+KIT_WELL_DEFINITIONS = {
+    "API rID32STR": {
+        "PAL": WellMetadata(
+            code="PAL",
+            label="Alkaline phosphatase",
+            well_type="enzyme",
+            description="Tests for alkaline phosphatase activity",
+            enzyme_ids=EnzymeIdentifiers(
+                enzyme_name="Alkaline phosphatase",
+                ec_number="3.1.3.1",
+                go_terms=["GO:0004035"],
+                go_names=["alkaline phosphatase activity"],
+            ),
+            used_in_kits=["API rID32STR"],
+        ),
+    },
+}
+
 
 class ChemicalMapper:
     """Map substrate codes to CHEBI and PubChem identifiers."""

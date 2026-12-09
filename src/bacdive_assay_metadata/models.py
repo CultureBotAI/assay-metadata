@@ -78,6 +78,13 @@ class APIKitMetadata(BaseModel):
     wells: list[str] = Field(..., description="List of well codes in order")
     occurrence_count: int = Field(0, description="Number of times found in dataset")
     metpo_predicates: Optional[METBOPredicates] = Field(None, description="METPO predicates for assay results")
+    well_overrides: Optional[dict[str, WellMetadata]] = Field(
+        None, description="Definitions specific to this kit, keyed by its original well code"
+    )
+
+    def resolve_well(self, code: str, common: dict[str, WellMetadata]) -> Optional[WellMetadata]:
+        """Prefer a well definition scoped to this kit over the common definition."""
+        return (self.well_overrides or {}).get(code, common.get(code))
 
     class Config:
         json_schema_extra = {

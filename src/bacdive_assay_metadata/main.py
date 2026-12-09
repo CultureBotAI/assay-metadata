@@ -138,9 +138,8 @@ Examples:
 
             # Get wells for this kit
             kit_wells = {
-                code: metadata.wells[code].model_dump(exclude_none=True)
-                for code in kit.wells
-                if code in metadata.wells
+                code: well.model_dump(exclude_none=True)
+                for code in kit.wells if (well := kit.resolve_well(code, metadata.wells)) is not None
             }
 
             kit_data = {
@@ -196,8 +195,7 @@ Examples:
 
             # Add well details for each well in this kit
             for well_code in kit.wells:
-                if well_code in metadata.wells:
-                    well = metadata.wells[well_code]
+                if (well := kit.resolve_well(well_code, metadata.wells)) is not None:
 
                     # Flatten all features into lists
                     well_entry = {

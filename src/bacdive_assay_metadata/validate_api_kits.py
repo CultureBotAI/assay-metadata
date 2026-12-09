@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from collections import defaultdict
 
-from .mappers import ChemicalMapper
+from .mappers import KIT_WELL_DEFINITIONS, ChemicalMapper
 from .parser import BacDiveParser
 
 
@@ -20,6 +20,13 @@ class APIKitValidator:
     # Official well code mappings from bioMérieux documentation
     # Source: API package inserts and published literature
     OFFICIAL_MAPPINGS = {
+        "API rID32STR": {
+            "name": "RAPID ID 32 STREP",
+            "wells": 32,
+            "source": "bioMérieux 07924J p. 4 and 07924-K p. 6 (PAL reaction)",
+            "url": "https://www.biomerieux-jp.net/wp/wp-content/uploads/2024/07/32600_RAPID-ID-32-STREP.pdf#page=6",
+            "mappings": {"PAL": {"type": "enzyme", "name": "Alkaline phosphatase"}},
+        },
         "API 20E": {
             "name": "API 20E - Enterobacteriaceae Identification",
             "wells": 20,
@@ -163,7 +170,10 @@ class APIKitValidator:
 
             # First try kit-specific mapping
             our_mapping = self.mapper.get_substrate_mapping(well_code, kit_name)
-            if our_mapping:
+            if well := KIT_WELL_DEFINITIONS.get(kit_name, {}).get(well_code):
+                mapping_location = f"KIT_SPECIFIC[{kit_name}]"
+                our_name = well.label
+            elif our_mapping:
                 mapping_location = f"KIT_SPECIFIC[{kit_name}]" if (
                     kit_name in self.mapper.KIT_SPECIFIC_MAPPINGS and
                     well_code in self.mapper.KIT_SPECIFIC_MAPPINGS[kit_name]

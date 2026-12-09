@@ -5,7 +5,7 @@ from typing import Any, Optional
 from tqdm import tqdm
 
 from .parser import BacDiveParser
-from .mappers import ChemicalMapper, EnzymeMapper, normalize_well_code
+from .mappers import KIT_WELL_DEFINITIONS, ChemicalMapper, EnzymeMapper, normalize_well_code
 from .models import (
     APIKitMetadata,
     AssayMetadata,
@@ -65,7 +65,7 @@ class MetadataBuilder:
         statistics = {
             "total_strains": parsed_data["total_strains"],
             "total_api_kits": len(api_kits),
-            "total_unique_wells": len(wells),
+            "total_unique_wells": len(parsed_data["wells"]),
             "total_unique_enzymes": len(enzymes),
             "total_unique_metabolites": len(metabolites),
             "total_kit_occurrences": sum(kit.occurrence_count for kit in api_kits),
@@ -125,14 +125,23 @@ class MetadataBuilder:
                 )
             )
 
+            overrides = {
+                code: well.model_copy(deep=True)
+                for code, well in KIT_WELL_DEFINITIONS.get(kit_name, {}).items()
+                if kit_name in parsed_data["wells"].get(code, ())
+            }
+            # A kit's first record can omit a well seen in a later record.
+            well_codes = list(kit_data["wells"])
+            well_codes.extend(code for code in overrides if code not in well_codes)
             api_kit = APIKitMetadata(
                 kit_name=kit_name,
                 description=descriptions.get(kit_name, "Unknown API kit"),
                 category=kit_category,
-                well_count=kit_data["well_count"],
-                wells=kit_data["wells"],
+                well_count=len(well_codes),
+                wells=well_codes,
                 occurrence_count=parsed_data["kit_occurrences"].get(kit_name, 0),
                 metpo_predicates=metpo_predicates,
+                well_overrides=overrides or None,
             )
             api_kits.append(api_kit)
 
@@ -156,11 +165,15 @@ class MetadataBuilder:
             Dictionary mapping well codes to WellMetadata
         """
         wells = {}
+        overrides = {kit.kit_name: kit.well_overrides or {} for kit in api_kits}
 
         for well_code, kit_names in tqdm(
             parsed_data["wells"].items(),
             desc="Processing wells"
         ):
+            default_kits = sorted(name for name in kit_names if well_code not in overrides[name])
+            if not default_kits:
+                continue
             # Determine well type and get identifiers
             well_type, chem_ids, enzyme_ids = self._classify_well(well_code)
 
@@ -177,7 +190,7 @@ class MetadataBuilder:
                 description=description,
                 chemical_ids=chem_ids,
                 enzyme_ids=enzyme_ids,
-                used_in_kits=sorted(list(kit_names)),
+                used_in_kits=default_kits,
             )
 
         return wells
