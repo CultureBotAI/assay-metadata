@@ -517,8 +517,8 @@
         },
         {
           "code": "PAL",
-          "name": "Phenylalanine deaminase",
-          "location": "ENZYME_TESTS"
+          "name": "Alkaline phosphatase",
+          "location": "KIT_SPECIFIC[API rID32STR]"
         },
         {
           "code": "RIB",

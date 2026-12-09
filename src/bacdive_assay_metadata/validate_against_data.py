@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from collections import defaultdict
 
-from .mappers import ChemicalMapper
+from .mappers import KIT_WELL_DEFINITIONS, ChemicalMapper
 
 
 class DataValidator:
@@ -43,6 +43,8 @@ class DataValidator:
             Tuple of (is_mapped, location, name)
         """
         # Check kit-specific mappings first
+        if well := KIT_WELL_DEFINITIONS.get(kit_name, {}).get(code):
+            return (True, f"KIT_SPECIFIC[{kit_name}]", well.label)
         mapping = self.mapper.get_substrate_mapping(code, kit_name)
         if mapping:
             location = f"KIT_SPECIFIC[{kit_name}]" if (

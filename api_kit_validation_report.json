@@ -302,6 +302,23 @@
       "missing": [],
       "mismatched": []
     },
+    "API rID32STR": {
+      "kit_name": "API rID32STR",
+      "official_wells": 32,
+      "source": "bioM\u00e9rieux 07924J p. 4 and 07924-K p. 6 (PAL reaction)",
+      "url": "https://www.biomerieux-jp.net/wp/wp-content/uploads/2024/07/32600_RAPID-ID-32-STREP.pdf#page=6",
+      "validated": [
+        {
+          "code": "PAL",
+          "official": "Alkaline phosphatase",
+          "ours": "Alkaline phosphatase",
+          "location": "KIT_SPECIFIC[API rID32STR]",
+          "status": "match"
+        }
+      ],
+      "missing": [],
+      "mismatched": []
+    },
     "API zym": {
       "kit_name": "API zym",
       "official_wells": 20,
@@ -456,9 +473,9 @@
   "errors": [],
   "warnings": [],
   "summary": {
-    "total_kits_validated": 4,
-    "total_wells_checked": 59,
-    "total_validated": 59,
+    "total_kits_validated": 5,
+    "total_wells_checked": 60,
+    "total_validated": 60,
     "total_missing": 0,
     "total_mismatched": 0,
     "accuracy_percent": 100.0,
