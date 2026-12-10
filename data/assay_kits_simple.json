@@ -421,19 +421,11 @@
           "enzyme_name": [
             "Naphthol-AS-BI-phosphohydrolase"
           ],
-          "ec_number": [
-            "3.1.3.1"
-          ],
+          "ec_number": [],
           "ec_name": [],
-          "go_terms": [
-            "GO:0004035"
-          ],
-          "go_names": [
-            "alkaline phosphatase activity"
-          ],
-          "kegg_ko": [
-            "K01077"
-          ],
+          "go_terms": [],
+          "go_names": [],
+          "kegg_ko": [],
           "kegg_reaction": [],
           "rhea_ids": [],
           "metacyc_reaction": [],

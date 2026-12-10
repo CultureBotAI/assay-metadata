@@ -6,20 +6,22 @@ The three exact links came from the name-based `EnzymeMapper.ENZYME_ANNOTATIONS`
 
 ## Reproduce the two committed snapshots
 
-Start at the candidate checkout. Set `PY` to the absolute path of its Python interpreter with the project dependencies, `RAW` to the frozen BacDive JSON file and `OUT` to a new absolute output directory. The helper verifies the complete raw file digest and takes only the signed well and reference from BacDive 14702. The baseline Rhea lookup uses the value in the historical snapshot. Both runs call the normal extractor with the same input and cached lookup.
+Start in a clone containing the reviewed #23 revision. Set `PY` to the absolute path of a Python interpreter with the project dependencies, `RAW` to the frozen BacDive JSON file and `OUT` to a new absolute output directory. These commands reproduce the complete valine-only products at that revision. The helper verifies the complete raw file digest and takes only the signed well and reference from BacDive 14702. Both exporter runs use the same input and published baseline Rhea cache value.
 
 ```sh
 set -eu
 umask 077
 mkdir -m 700 "$OUT"
-candidate=$(pwd)
 base=441eeb4d8c16f70300cbb382980852fb79306464
+candidate=e23ada9874cc11ed6d015f261b91c6d32f5ec14a
 git worktree add --detach "$OUT/parent" "$base"
+git worktree add --detach "$OUT/valine" "$candidate"
+cd "$OUT/valine"
 "$PY" scripts/adhoc/replay_zym_valine_20261210.py prepare "$RAW" "$OUT/input"
 (
   cd "$OUT/input"
   PYTHONPATH="$OUT/parent/src" "$PY" -m bacdive_assay_metadata.main --input one-field.json --output-dir "$OUT/before" --pretty --simple --split-kits
-  PYTHONPATH="$candidate/src" "$PY" -m bacdive_assay_metadata.main --input one-field.json --output-dir "$OUT/after" --pretty --simple --split-kits
+  PYTHONPATH="$OUT/valine/src" "$PY" -m bacdive_assay_metadata.main --input one-field.json --output-dir "$OUT/after" --pretty --simple --split-kits
 )
 "$PY" scripts/adhoc/replay_zym_valine_20261210.py snapshots "$OUT/before" "$OUT/after" "$OUT/candidate"
 cmp data/assay_metadata.json "$OUT/candidate/assay_metadata.json"

@@ -1514,12 +1514,6 @@ class EnzymeMapper:
             "kegg_ko": None,
             "ec_number": "3.4.22.-",
         },
-        "Naphthol-AS-BI-phosphohydrolase": {
-            "go_terms": ["GO:0004035"],
-            "go_names": ["alkaline phosphatase activity"],
-            "kegg_ko": "K01077",
-            "ec_number": "3.1.3.1",
-        },
         "alpha- Galactosidase": {
             "go_terms": ["GO:0004557"],
             "go_names": ["alpha-galactosidase activity"],
