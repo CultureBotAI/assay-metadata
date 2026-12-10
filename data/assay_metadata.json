@@ -964,16 +964,10 @@
       "well_type": "enzyme",
       "description": "Tests for Valine arylamidase activity",
       "enzyme_ids": {
-        "ec_number": "3.4.11.6",
         "rhea_ids": [],
         "enzyme_name": "Valine arylamidase",
-        "go_terms": [
-          "GO:0070006"
-        ],
-        "go_names": [
-          "metalloaminopeptidase activity"
-        ],
-        "kegg_ko": "K01255",
+        "go_terms": [],
+        "go_names": [],
         "metacyc_pathway": []
       },
       "used_in_kits": [
