@@ -11,10 +11,10 @@ from bioregistry import normalize_curie
 from .models import EnzymeIdentifiers, WellMetadata
 
 
-# bioMérieux RAPID ID 32 STREP inserts 07924J p. 4 and 07924-K p. 6.
-# Both identify the reaction; see API_WELL_CODE_SOURCES.md for the reagent discrepancy.
+# The STREP and CORYNE inserts independently identify PAL in their own kits.
+# API_WELL_CODE_SOURCES.md records their editions and reading-table pages.
 KIT_WELL_DEFINITIONS = {
-    "API rID32STR": {
+    kit: {
         "PAL": WellMetadata(
             code="PAL",
             label="Alkaline phosphatase",
@@ -26,9 +26,10 @@ KIT_WELL_DEFINITIONS = {
                 go_terms=["GO:0004035"],
                 go_names=["alkaline phosphatase activity"],
             ),
-            used_in_kits=["API rID32STR"],
+            used_in_kits=[kit],
         ),
-    },
+    }
+    for kit in ("API rID32STR", "API coryne")
 }
 
 

@@ -1,5 +1,11 @@
 # API Well Code Source Documentation
 
+## API CORYNE · PAL
+
+For `API coryne`, the PAL row on printed page 6 identifies alkaline phosphatase. The insert for REF 20900 carries revision 07886-K-ja-2019-06 on its cover and 07886-J-ja-2019-06 on the reading table. The well is annotated to the activity EC 3.1.3.1 and GO:0004035. [Manufacturer’s reading table](https://info.biomerieux.com/rs/315-VKA-657/images/API%C2%AE%20CORYNE.pdf?version=0#page=6) · [IUBMB](https://iubmb.qmul.ac.uk/enzyme/EC3/1/3/1.html) · [Gene Ontology](https://www.ebi.ac.uk/QuickGO/term/GO:0004035)
+
+To reproduce the published update, run `extract-metadata --input one-field.json --output-dir canary --pretty --simple --split-kits` on a single record containing just this kit and its signed PAL field. Then run `python scripts/adhoc/replay_rapid_strep_pal_20261209.py --kit 'API coryne' canary snapshots --coverage-output coverage.json`. The replay checks the three canary file digests before applying that well to the published parent snapshots.
+
 ## RAPID ID 32 STREP · PAL
 
 The PAL well in `API rID32STR` measures alkaline phosphatase activity (EC 3.1.3.1, GO:0004035). BioMérieux identifies this activity in the PAL row of both the English insert 07924J, page 4, and Japanese insert 07924-K, page 6. The inserts name different reagents. The well therefore has no assigned substrate or gene-family identifier. The archived KG-Microbe enzyme–chemical assertion is tracked separately. [English insert](https://labware.saccosystem.com/download-pdf/20123/l030397.pdf?typepdf=3&typeprod=sku#page=4) · [Japanese insert](https://www.biomerieux-jp.net/wp/wp-content/uploads/2024/07/32600_RAPID-ID-32-STREP.pdf#page=6) · [IUBMB](https://iubmb.qmul.ac.uk/enzyme/EC3/1/3/1.html) · [Gene Ontology](https://www.ebi.ac.uk/QuickGO/term/GO:0004035) · [EdgeMech #416](https://github.com/CultureBotAI/EdgeMech/issues/416)

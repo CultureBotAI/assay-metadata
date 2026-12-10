@@ -20,6 +20,13 @@ class APIKitValidator:
     # Official well code mappings from bioMérieux documentation
     # Source: API package inserts and published literature
     OFFICIAL_MAPPINGS = {
+        "API coryne": {
+            "name": "API CORYNE",
+            "wells": 20,
+            "source": "bioMérieux REF 20900, 07886-K-ja-2019-06 cover; 07886-J-ja-2019-06 p. 6 (PAL reaction)",
+            "url": "https://info.biomerieux.com/rs/315-VKA-657/images/API%C2%AE%20CORYNE.pdf?version=0#page=6",
+            "mappings": {"PAL": {"type": "enzyme", "name": "Alkaline phosphatase"}},
+        },
         "API rID32STR": {
             "name": "RAPID ID 32 STREP",
             "wells": 32,
