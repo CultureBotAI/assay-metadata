@@ -302,6 +302,23 @@
       "missing": [],
       "mismatched": []
     },
+    "API NH": {
+      "kit_name": "API NH",
+      "official_wells": 10,
+      "source": "bioM\u00e9rieux REF 10400, 07487P - en - 2016/12, p. 6 (9a PAL)",
+      "url": "https://www.cantonhealth.org/pdf/400-001-06-13-A_API%20NH%20System%20BioMerieux%20Product%20Insert.pdf#page=6",
+      "validated": [
+        {
+          "code": "PAL",
+          "official": "Alkaline phosphatase",
+          "ours": "Alkaline phosphatase",
+          "location": "KIT_SPECIFIC[API NH]",
+          "status": "match"
+        }
+      ],
+      "missing": [],
+      "mismatched": []
+    },
     "API coryne": {
       "kit_name": "API coryne",
       "official_wells": 20,
@@ -490,9 +507,9 @@
   "errors": [],
   "warnings": [],
   "summary": {
-    "total_kits_validated": 6,
-    "total_wells_checked": 61,
-    "total_validated": 61,
+    "total_kits_validated": 7,
+    "total_wells_checked": 62,
+    "total_validated": 62,
     "total_missing": 0,
     "total_mismatched": 0,
     "accuracy_percent": 100.0,

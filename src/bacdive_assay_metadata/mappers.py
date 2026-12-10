@@ -11,7 +11,7 @@ from bioregistry import normalize_curie
 from .models import EnzymeIdentifiers, WellMetadata
 
 
-# The STREP and CORYNE inserts independently identify PAL in their own kits.
+# Each listed kit's insert identifies its PAL well as alkaline phosphatase.
 # API_WELL_CODE_SOURCES.md records their editions and reading-table pages.
 KIT_WELL_DEFINITIONS = {
     kit: {
@@ -29,7 +29,7 @@ KIT_WELL_DEFINITIONS = {
             used_in_kits=[kit],
         ),
     }
-    for kit in ("API rID32STR", "API coryne")
+    for kit in ("API rID32STR", "API coryne", "API NH")
 }
 
 

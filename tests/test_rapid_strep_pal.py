@@ -1,4 +1,4 @@
-"""Kit-specific PAL meanings and exported activity identifiers (issues #18 and #27)."""
+"""Kit-specific PAL meanings and exported activity identifiers (issues #18, #27 and #29)."""
 
 import json
 import sys
@@ -13,7 +13,7 @@ from bacdive_assay_metadata.validate_mappings import MappingValidator
 
 
 KIT = "API rID32STR"
-PAL_KITS = {KIT, "API coryne"}
+PAL_KITS = {KIT, "API coryne", "API NH"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -71,7 +71,7 @@ def test_delivered_files_agree_on_scope():
         assert record["enzyme_ids"]["ec_number"] == "3.1.3.1"
         assert record["enzyme_ids"]["go_terms"] == ["GO:0004035"]
     other_kits = set(full["wells"]["PAL"]["used_in_kits"])
-    assert other_kits == {"API 20STR", "API CAM", "API ID32STA", "API NH", "API STA", "API rID32A"}
+    assert other_kits == {"API 20STR", "API CAM", "API ID32STA", "API STA", "API rID32A"}
     simple = load(data / "assay_kits_simple.json")["api_kits"]
     pal = {kit["kit_name"]: well for kit in simple for well in kit["wells"] if well["name"] == "PAL"}
     assert set(pal) == other_kits | PAL_KITS
