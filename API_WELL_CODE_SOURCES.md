@@ -1,5 +1,11 @@
 # API Well Code Source Documentation
 
+## API NH · PAL
+
+BioMérieux's English API NH insert for REF 10400, revision 07487P (December 2016), identifies reading 9a, PAL, as alkaline phosphatase on page 6. This supports EC 3.1.3.1 and GO:0004035 as activity identifiers. The kit annotation leaves the gene-family field empty. The 13-page copy hosted by Canton City Public Health has SHA-256 `9b1c71b63a8e6d727a9ef99b8a2b6b05bf39480d6843589f02fa6ba19a89e970`. [Manufacturer's reading table](https://www.cantonhealth.org/pdf/400-001-06-13-A_API%20NH%20System%20BioMerieux%20Product%20Insert.pdf#page=6) · [IUBMB](https://iubmb.qmul.ac.uk/enzyme/EC3/1/3/1.html) · [Gene Ontology](https://amigo.geneontology.org/amigo/term/GO:0004035)
+
+Use a single signed `API NH` / `PAL` field with `extract-metadata --input one-field.json --output-dir canary --pretty --simple --split-kits`. The input array can contain one object such as `{"Physiology and metabolism":{"API NH":{"PAL":"+"}}}`. The private source replay used `jq -e --arg kit 'API NH' -f scripts/adhoc/project_signed_pal_20261210.jq` on the verified panel roster to create its one-field input. After checking the three canary outputs, run `python scripts/adhoc/replay_rapid_strep_pal_20261209.py --kit 'API NH' canary snapshots --coverage-output coverage.json` from the checkout. It applies the verified well definition to the complete published parent at `1a9e3b212ea22a309c450b42fd8e9ba09aefc015`. Each older replay still reads its own parent revision.
+
 ## API CORYNE · PAL
 
 For `API coryne`, the PAL row on printed page 6 identifies alkaline phosphatase. The insert for REF 20900 carries revision 07886-K-ja-2019-06 on its cover and 07886-J-ja-2019-06 on the reading table. The well is annotated to the activity EC 3.1.3.1 and GO:0004035. [Manufacturer’s reading table](https://info.biomerieux.com/rs/315-VKA-657/images/API%C2%AE%20CORYNE.pdf?version=0#page=6) · [IUBMB](https://iubmb.qmul.ac.uk/enzyme/EC3/1/3/1.html) · [Gene Ontology](https://www.ebi.ac.uk/QuickGO/term/GO:0004035)

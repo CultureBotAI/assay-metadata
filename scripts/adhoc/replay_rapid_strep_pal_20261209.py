@@ -1,4 +1,4 @@
-"""Rebuild one reviewed PAL well in the three published JSON snapshots (#18, #27).
+"""Rebuild one reviewed PAL well in the three published JSON snapshots (#18, #27, #29).
 
 Inputs: original Git snapshot and an isolated normal extract-metadata canary.
 Output: three updated JSON files and an optional coverage record for the same well.
@@ -13,6 +13,14 @@ import subprocess
 
 CODE = "PAL"
 REPLAYS = {
+    "API NH": (
+        "1a9e3b212ea22a309c450b42fd8e9ba09aefc015",
+        {
+            "assay_metadata.json": "b46d9dae95f128b1d3c557ee51dacccc25ad46ebb16d9ae668b266c06b39eda4",
+            "assay_kits_simple.json": "519ec947ca9477c5c5a985eab21c605b02a8a6b0a14255341d2ac31805b1f049",
+            "kits/API_NH.json": "a8b3f8c0fdbd3fcab660c14d1e1053b2dfc5ab29fc54077bc863ecdddce94df4",
+        },
+    ),
     "API rID32STR": (
         "441eeb4d8c16f70300cbb382980852fb79306464",
         {

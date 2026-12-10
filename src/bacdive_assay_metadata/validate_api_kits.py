@@ -20,6 +20,13 @@ class APIKitValidator:
     # Official well code mappings from bioMérieux documentation
     # Source: API package inserts and published literature
     OFFICIAL_MAPPINGS = {
+        "API NH": {
+            "name": "API NH",
+            "wells": 10,  # physical microtubes (some have more than one reading)
+            "source": "bioMérieux REF 10400, 07487P - en - 2016/12, p. 6 (9a PAL)",
+            "url": "https://www.cantonhealth.org/pdf/400-001-06-13-A_API%20NH%20System%20BioMerieux%20Product%20Insert.pdf#page=6",
+            "mappings": {"PAL": {"type": "enzyme", "name": "Alkaline phosphatase"}},
+        },
         "API coryne": {
             "name": "API CORYNE",
             "wells": 20,
