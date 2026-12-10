@@ -1508,12 +1508,6 @@ class EnzymeMapper:
             "kegg_ko": "K01066",
             "ec_number": "3.1.1.1",
         },
-        "Valine arylamidase": {
-            "go_terms": ["GO:0070006"],
-            "go_names": ["metalloaminopeptidase activity"],
-            "kegg_ko": "K01255",
-            "ec_number": "3.4.11.6",
-        },
         "Cystine arylamidase": {
             "go_terms": ["GO:0008234"],
             "go_names": ["cysteine-type peptidase activity"],

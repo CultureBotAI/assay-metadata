@@ -249,19 +249,11 @@
           "enzyme_name": [
             "Valine arylamidase"
           ],
-          "ec_number": [
-            "3.4.11.6"
-          ],
+          "ec_number": [],
           "ec_name": [],
-          "go_terms": [
-            "GO:0070006"
-          ],
-          "go_names": [
-            "metalloaminopeptidase activity"
-          ],
-          "kegg_ko": [
-            "K01255"
-          ],
+          "go_terms": [],
+          "go_names": [],
+          "kegg_ko": [],
           "kegg_reaction": [],
           "rhea_ids": [],
           "metacyc_reaction": [],
