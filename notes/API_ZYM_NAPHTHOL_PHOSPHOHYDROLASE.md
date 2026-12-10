@@ -8,4 +8,25 @@ For BacDive 6810, the parent API ZYM field cites the CIP catalogue as reference 
 
 ## Reproduce the signed positive well and the committed outputs
 
-Use the [one-field exporter commands](API_ZYM_VALINE_ARYLAMIDASE.md#reproduce-the-two-committed-snapshots) with a fresh output directory, set `base=e23ada9874cc11ed6d015f261b91c6d32f5ec14a`, and pass `--case naphthol` before both `prepare` and `snapshots`. The original CLI commands and file comparisons apply verbatim. The helper verifies record 6776 and both neighboring kit observations and checks the three individual derived-enzyme entries before projecting only the well-12 field. The separate regression for all three wells verifies the two comparator definitions against the shipped snapshots.
+Set `PY` to an absolute Python interpreter with project dependencies, `RAW` to the frozen BacDive JSON file, and `OUT` to a fresh absolute output directory. The helper verifies record 6776, its two neighboring kit observations and the three individual derived-enzyme entries before projecting only the well-12 field. The separate regression for all three wells verifies the two comparator definitions against the shipped snapshots.
+
+```sh
+set -eu
+umask 077
+mkdir -m 700 "$OUT"
+base=e23ada9874cc11ed6d015f261b91c6d32f5ec14a
+candidate=f976abb6971b6f88088e23e7688e4e7942d90572
+git worktree add --detach "$OUT/parent" "$base"
+git worktree add --detach "$OUT/naphthol" "$candidate"
+cd "$OUT/naphthol"
+helper=scripts/adhoc/replay_zym_valine_20261210.py
+"$PY" "$helper" --case naphthol prepare "$RAW" "$OUT/input"
+(
+  cd "$OUT/input"
+  PYTHONPATH="$OUT/parent/src" "$PY" -m bacdive_assay_metadata.main --input one-field.json --output-dir "$OUT/before" --pretty --simple --split-kits
+  PYTHONPATH="$OUT/naphthol/src" "$PY" -m bacdive_assay_metadata.main --input one-field.json --output-dir "$OUT/after" --pretty --simple --split-kits
+)
+"$PY" "$helper" --case naphthol snapshots "$OUT/before" "$OUT/after" "$OUT/candidate"
+cmp data/assay_metadata.json "$OUT/candidate/assay_metadata.json"
+cmp data/assay_kits_simple.json "$OUT/candidate/assay_kits_simple.json"
+```
