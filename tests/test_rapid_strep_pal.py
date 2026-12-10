@@ -1,4 +1,4 @@
-"""Kit-specific PAL meanings and exported activity identifiers (source issue #18)."""
+"""Kit-specific PAL meanings and exported activity identifiers (issues #18 and #27)."""
 
 import json
 import sys
@@ -13,6 +13,7 @@ from bacdive_assay_metadata.validate_mappings import MappingValidator
 
 
 KIT = "API rID32STR"
+PAL_KITS = {KIT, "API coryne"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -21,36 +22,38 @@ def load(path):
 
 
 @pytest.mark.parametrize("with_other_kit", [False, True])
-def test_generator_exports_each_kit_definition(tmp_path, monkeypatch, with_other_kit):
+@pytest.mark.parametrize("kit_name", sorted(PAL_KITS))
+def test_generator_exports_each_kit_definition(tmp_path, monkeypatch, with_other_kit, kit_name):
     raw = tmp_path / "raw.json"
     records = [
-        {"Physiology and metabolism": {KIT: {}}},
-        {"Physiology and metabolism": {KIT: {"PAL": "-"}}},
+        {"Physiology and metabolism": {kit_name: {}}},
+        {"Physiology and metabolism": {kit_name: {"PAL": "-"}}},
     ]
     if with_other_kit:
-        records.append({"Physiology and metabolism": {"API coryne": {"PAL": "+"}}})
+        records.append({"Physiology and metabolism": {"API CAM": {"PAL": "+"}}})
     raw.write_text(json.dumps(records))
     monkeypatch.setattr(EnzymeMapper, "get_rhea_reactions", lambda *_: [])
     monkeypatch.setattr(sys, "argv", ["extract-metadata", "-i", str(raw), "-o", str(tmp_path), "--simple", "--split-kits"])
     main()
     full = load(tmp_path / "assay_metadata.json")
     assert full["statistics"]["total_unique_wells"] == 1
-    target = next(kit for kit in full["api_kits"] if kit["kit_name"] == KIT)
+    target = next(kit for kit in full["api_kits"] if kit["kit_name"] == kit_name)
     assert target["wells"] == ["PAL"]
     assert target["well_count"] == 1
     definition = target["well_overrides"]["PAL"]
-    assert load(tmp_path / "kits/API_rID32STR.json")["wells"]["PAL"] == definition
-    assert definition["used_in_kits"] == [KIT]
+    split_path = tmp_path / "kits" / f"{kit_name.replace(' ', '_')}.json"
+    assert load(split_path)["wells"]["PAL"] == definition
+    assert definition["used_in_kits"] == [kit_name]
     simple = {kit["kit_name"]: kit["wells"][0] for kit in load(tmp_path / "assay_kits_simple.json")["api_kits"]}
-    target = simple[KIT]
+    target = simple[kit_name]
     assert target["label"] == target["enzyme_name"] == ["Alkaline phosphatase"]
     assert target["ec_number"] == ["3.1.3.1"]
     assert target["go_terms"] == ["GO:0004035"]
     assert target["go_names"] == ["alkaline phosphatase activity"]
     assert all(target[key] == [] for key in ("kegg_ko", "kegg_reaction", "chebi_id", "pubchem_cid", "rhea_ids"))
     if with_other_kit:
-        assert full["wells"]["PAL"]["used_in_kits"] == ["API coryne"]
-        assert simple["API coryne"]["ec_number"] == ["4.3.1.24"]
+        assert full["wells"]["PAL"]["used_in_kits"] == ["API CAM"]
+        assert simple["API CAM"]["ec_number"] == ["4.3.1.24"]
     else:
         assert "PAL" not in full["wells"]
 
@@ -61,17 +64,19 @@ def test_delivered_files_agree_on_scope():
     kits = load(data / "api_kits_list.json")["kits"]
     assert kits == full["api_kits"]
     definitions = {kit["kit_name"]: kit["well_overrides"] for kit in kits if kit.get("well_overrides")}
-    assert set(definitions) == {KIT}
-    record = definitions[KIT]["PAL"]
-    assert record["used_in_kits"] == [KIT]
-    assert record["enzyme_ids"]["ec_number"] == "3.1.3.1"
-    assert record["enzyme_ids"]["go_terms"] == ["GO:0004035"]
+    assert set(definitions) == PAL_KITS
+    for name, overrides in definitions.items():
+        record = overrides["PAL"]
+        assert record["used_in_kits"] == [name]
+        assert record["enzyme_ids"]["ec_number"] == "3.1.3.1"
+        assert record["enzyme_ids"]["go_terms"] == ["GO:0004035"]
     other_kits = set(full["wells"]["PAL"]["used_in_kits"])
-    assert len(other_kits) == 7 and KIT not in other_kits
+    assert other_kits == {"API 20STR", "API CAM", "API ID32STA", "API NH", "API STA", "API rID32A"}
     simple = load(data / "assay_kits_simple.json")["api_kits"]
     pal = {kit["kit_name"]: well for kit in simple for well in kit["wells"] if well["name"] == "PAL"}
-    assert set(pal) == other_kits | {KIT}
-    assert pal[KIT]["ec_number"] == ["3.1.3.1"] and pal[KIT]["kegg_ko"] == []
+    assert set(pal) == other_kits | PAL_KITS
+    for name in PAL_KITS:
+        assert pal[name]["ec_number"] == ["3.1.3.1"] and pal[name]["kegg_ko"] == []
     assert all(pal[name]["ec_number"] == ["4.3.1.24"] for name in other_kits)
 
 
@@ -86,14 +91,17 @@ def test_ec_index_supports_current_and_legacy_identifiers(tmp_path, ec_id):
 
 
 @pytest.mark.parametrize("offline", [True, False])
-def test_validators_report_kit_scoped_missing_ids(tmp_path, monkeypatch, offline):
+@pytest.mark.parametrize("kit_name", sorted(PAL_KITS))
+def test_validators_report_kit_scoped_missing_ids(tmp_path, monkeypatch, offline, kit_name):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(EnzymeMapper, "ENZYME_ANNOTATIONS", {})
     monkeypatch.setattr(ChemicalMapper, "SUBSTRATE_MAPPINGS", {})
-    target = KIT_WELL_DEFINITIONS[KIT]["PAL"].model_copy(deep=True)
+    for other in PAL_KITS - {kit_name}:
+        monkeypatch.delitem(KIT_WELL_DEFINITIONS, other)
+    target = KIT_WELL_DEFINITIONS[kit_name]["PAL"].model_copy(deep=True)
     target.enzyme_ids.ec_number = "9.9.9.999"
     target.enzyme_ids.go_terms = ["GO:9999999"]
-    monkeypatch.setitem(KIT_WELL_DEFINITIONS, KIT, {"PAL": target})
+    monkeypatch.setitem(KIT_WELL_DEFINITIONS, kit_name, {"PAL": target})
     if offline:
         with pytest.raises(SystemExit) as exit_result:
             validate_fast.main(tmp_path)
@@ -104,6 +112,6 @@ def test_validators_report_kit_scoped_missing_ids(tmp_path, monkeypatch, offline
         validator.validate_enzyme_mappings()
         errors = validator.errors
     assert errors == [
-        "API rID32STR / PAL: EC number not found: 9.9.9.999",
-        "API rID32STR / PAL: GO term not found: GO:9999999",
+        f"{kit_name} / PAL: EC number not found: 9.9.9.999",
+        f"{kit_name} / PAL: GO term not found: GO:9999999",
     ]

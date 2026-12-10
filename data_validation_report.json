@@ -1290,8 +1290,8 @@
         },
         {
           "code": "PAL",
-          "name": "Phenylalanine deaminase",
-          "location": "ENZYME_TESTS"
+          "name": "Alkaline phosphatase",
+          "location": "KIT_SPECIFIC[API coryne]"
         },
         {
           "code": "beta GUR",
